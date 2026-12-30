@@ -1,10 +1,26 @@
-# Project Aurora
+# Archivo Aurora
 
-Archivo multimedia en español sobre el fenómeno OVNI / UAP: expedientes de casos,
+Archivo editorial en español sobre el fenómeno OVNI / UAP: expedientes de casos,
 mapa global de avistamientos, catálogo de cine y series, biblioteca de libros y
 divulgadores, canales de YouTube y un radar de noticias en tiempo casi real.
 
 React 19 + TypeScript + Vite + Tailwind, desplegado en Vercel.
+
+![Portada de Archivo Aurora en escritorio](docs/preview-home.png)
+
+La captura de la portada en móvil está en [`docs/preview-mobile.png`](docs/preview-mobile.png).
+
+## Dirección visual
+
+La interfaz sigue el sistema documentado en [`docs/DESIGN.md`](docs/DESIGN.md):
+papel cálido, tinta, verde profundo y un único acento bermellón. **Newsreader**
+se usa para titulares, **Inter** para texto corrido e **IBM Plex Mono** para
+metadatos. Las fuentes se empaquetan con `@fontsource`, sin depender de Google
+Fonts en tiempo de ejecución.
+
+La portada y las cabeceras de sección (`PageHero`) usan placas geométricas SVG
+con líneas, anillos y coordenadas, sin ilustraciones de naves ni imágenes
+externas. Toda animación se desactiva con `prefers-reduced-motion`.
 
 ## Desarrollo
 
@@ -45,23 +61,19 @@ siempre con una etiqueta que aclara que es la ubicación y no el suceso.
 
 ## Ilustraciones
 
-La portada y las cabeceras de sección (`PageHero`) son SVG dibujado a mano y
-animado con CSS, sin dependencias ni imágenes externas. Toda animación se
-desactiva con `prefers-reduced-motion`.
+La portada y las cabeceras de sección (`PageHero`) son composiciones SVG y CSS
+generadas en el propio código, sin dependencias ni imágenes externas.
 
-`public/og.jpg` es la vista previa de la portada al compartir el enlace: se
-genera capturando el encabezado a 1200×630.
-
-El resto de las páginas genera la suya en el build (`build/og.mjs`): satori
-maqueta el texto y lo pasa a trazos con Space Grotesk e Inter —las fuentes
-salen de `node_modules`, no hay binarios versionados— y resvg lo rasteriza a
-PNG en `dist/og/`. Cada ruta declara su titular en el campo `og` de
-`src/data/seo.ts`; sin él se usa el `title` recortado.
+Las vistas previas para compartir se generan en el build (`build/og.mjs`) para
+todas las rutas, incluida la portada, en `dist/og/`: satori maqueta el texto con
+Newsreader, Inter e IBM Plex Mono —las fuentes salen de `node_modules`, no hay
+binarios versionados— y resvg lo rasteriza a PNG. Cada ruta declara su titular
+en el campo `og` de `src/data/seo.ts`; sin él se usa el `title` recortado.
 
 Se hace en el build y no en tiempo de ejecución a propósito: una función que
 dibuje la imagen al vuelo sólo se puede probar una vez desplegada, mientras que
 esto se verifica en local, no agrega funciones al proyecto y sirve archivos
-estáticos. Son 63 imágenes, unos 33 KB cada una y unos 4 s de build.
+estáticos.
 
 ## Buzón de sugerencias
 

@@ -14,9 +14,9 @@ import { Users, Check } from 'lucide-react';
  */
 
 const OPCIONES = [
-  { id: 'convence', label: 'Me convence', color: '#34d399' },
-  { id: 'dudas', label: 'Me deja dudas', color: '#fbbf24' },
-  { id: 'terrenal', label: 'Tiene explicación terrenal', color: '#94a3b8' },
+  { id: 'convence', label: 'Me convence', tone: '#12342E' },
+  { id: 'dudas', label: 'Me deja dudas', tone: '#745623' },
+  { id: 'terrenal', label: 'Tiene explicación terrenal', tone: '#68736B' },
 ] as const;
 
 type OpcionId = (typeof OPCIONES)[number]['id'];
@@ -82,18 +82,33 @@ export default function CaseReactions({ caso }: { caso: string }) {
 
   if (oculto || !votos) return null;
 
+  const tituloId = `reacciones-${caso}`;
+
   return (
-    <section className="bg-aurora-charcoal/60 border border-white/5 rounded-xl p-6">
-      <h2 className="text-xl font-display font-bold mb-1 flex items-center gap-2">
-        <Users className="w-5 h-5 text-aurora-cyan" /> ¿Qué te parece este caso?
-      </h2>
-      <p className="text-sm text-gray-400 mb-5">
+    <section
+      className="border border-ink/15 bg-paper-light p-6 sm:p-8"
+      aria-labelledby={tituloId}
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="eyebrow">Opinión de lectores</p>
+          <h2
+            id={tituloId}
+            className="mt-2 font-display text-[clamp(1.65rem,2.4vw,2.05rem)] font-normal leading-[1.08] tracking-[-0.02em] text-ink"
+          >
+            ¿Qué te parece este caso?
+          </h2>
+        </div>
+        <Users className="mt-1 hidden h-5 w-5 shrink-0 text-ink-muted sm:block" aria-hidden="true" />
+      </div>
+
+      <p className="mt-3 text-sm leading-relaxed text-ink-soft">
         {total > 0
           ? `Así lo votaron ${total} ${total === 1 ? 'lector' : 'lectores'}.`
           : 'Todavía no votó nadie. Estrenalo vos.'}
       </p>
 
-      <div className="space-y-2.5">
+      <div className="mt-6 space-y-2" role="group" aria-label="Valorá este expediente">
         {OPCIONES.map((o) => {
           const cuantos = votos[o.id] ?? 0;
           const parte = total > 0 ? Math.round((cuantos / total) * 100) : 0;
@@ -102,28 +117,32 @@ export default function CaseReactions({ caso }: { caso: string }) {
           return (
             <button
               key={o.id}
+              type="button"
               onClick={() => votar(o.id)}
               disabled={!!elegido}
               aria-pressed={esMio}
-              className={`relative w-full overflow-hidden text-left rounded-lg border px-4 py-3 transition-colors ${
-                esMio ? 'border-white/25' : 'border-white/10'
-              } ${elegido ? 'cursor-default' : 'hover:border-white/30 cursor-pointer'}`}
+              className={`relative w-full overflow-hidden rounded-[2px] border px-4 py-3 text-left transition-colors duration-150 ${
+                esMio ? 'border-ink bg-paper' : 'border-ink/15 bg-paper'
+              } ${elegido ? 'cursor-default' : 'hover:border-ink/50'}`}
             >
               {/* Barra de resultados, sólo visible una vez que se votó */}
               {elegido && (
                 <span
                   aria-hidden="true"
-                  className="absolute inset-y-0 left-0 transition-all duration-500"
-                  style={{ width: `${parte}%`, background: `${o.color}22` }}
+                  className="absolute inset-y-0 left-0 transition-[width] duration-500 motion-reduce:transition-none"
+                  style={{ width: `${parte}%`, backgroundColor: `${o.tone}1f` }}
                 />
               )}
               <span className="relative flex items-center justify-between gap-3">
-                <span className="flex items-center gap-2 text-sm text-gray-200">
-                  {esMio && <Check className="w-4 h-4 shrink-0" style={{ color: o.color }} />}
+                <span className="flex items-center gap-2 text-sm font-medium text-ink">
+                  {esMio && <Check className="h-4 w-4 shrink-0" style={{ color: o.tone }} aria-hidden="true" />}
                   {o.label}
                 </span>
                 {elegido && (
-                  <span className="text-sm font-semibold shrink-0" style={{ color: o.color }}>
+                  <span
+                    className="shrink-0 font-mono text-[11px] font-medium tabular-nums"
+                    style={{ color: o.tone }}
+                  >
                     {parte}%
                   </span>
                 )}
@@ -133,7 +152,7 @@ export default function CaseReactions({ caso }: { caso: string }) {
         })}
       </div>
 
-      <p className="text-xs text-gray-600 mt-4 pt-4 border-t border-white/5">
+      <p className="mt-5 border-t border-ink/10 pt-4 text-xs leading-[1.7] text-ink-muted">
         Es la opinión de quienes pasan por acá, nada más. No modifica la clasificación de evidencia del
         expediente, que se asigna por la documentación disponible y no por cuánta gente le crea.
       </p>

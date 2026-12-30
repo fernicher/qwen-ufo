@@ -1,5 +1,15 @@
-import { useState, useEffect, useRef } from 'react';
-import { Search, X, Film, MapPin, Command, ArrowRight, Book, Headphones, Users } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  Book,
+  Command,
+  Film,
+  Headphones,
+  MapPin,
+  Search,
+  Users,
+  X,
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ufoCases } from '../data/cases';
 import { books } from '../data/books';
@@ -18,64 +28,167 @@ interface SearchResult {
   mediaQuery?: string;
 }
 
+const resultKindLabels: Record<SearchResult['type'], string> = {
+  case: 'Expediente',
+  investigator: 'Investigador',
+  book: 'Libro',
+  podcast: 'Podcast',
+  media: 'Catálogo',
+};
+
+const suggestions = ['Nimitz', 'Roswell', 'Manises', 'Hynek', 'The UFO Experience'];
+
 export default function GlobalSearch() {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        setIsOpen((prev) => !prev);
+    const handleKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setIsOpen((previous) => !previous);
       }
-      if (e.key === 'Escape' && isOpen) setIsOpen(false);
+      if (event.key === 'Escape' && isOpen) setIsOpen(false);
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
   }, [isOpen]);
 
   useEffect(() => {
-    if (isOpen && inputRef.current) setTimeout(() => inputRef.current?.focus(), 100);
+    if (isOpen && inputRef.current) {
+      const trigger = triggerRef.current;
+      const timer = window.setTimeout(() => inputRef.current?.focus(), 80);
+      const previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        window.clearTimeout(timer);
+        document.body.style.overflow = previousOverflow;
+        trigger?.focus({ preventScroll: true });
+      };
+    }
     if (!isOpen) setQuery('');
+  }, [isOpen]);
+
+  /** Mantiene el foco dentro del diálogo mientras está abierto. */
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const focusables = Array.from(
+        dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled])'),
+      ).filter((element) => element.offsetParent !== null);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
   }, [isOpen]);
 
   const results: SearchResult[] = [];
   if (query.length >= 2) {
     const q = query.toLowerCase();
-    ufoCases.filter(c => c.title.toLowerCase().includes(q) || c.country.toLowerCase().includes(q)).slice(0, 5).forEach(c => {
-      results.push({ type: 'case', id: `case-${c.id}`, title: c.title, subtitle: `${c.date.split('-')[0]} • ${c.country}`, caseId: c.id });
-    });
-    investigators.filter(i => i.name.toLowerCase().includes(q) || i.country.toLowerCase().includes(q) || i.specialty.toLowerCase().includes(q)).slice(0, 3).forEach(i => {
-      results.push({ type: 'investigator', id: `inv-${i.id}`, title: i.name, subtitle: i.specialty, investigatorId: i.id });
-    });
-    books.filter(b => b.title.toLowerCase().includes(q) || b.authors.some(a => a.toLowerCase().includes(q))).slice(0, 3).forEach(b => {
-      results.push({ type: 'book', id: `book-${b.id}`, title: b.title, subtitle: b.authors.join(', '), libraryQuery: b.title });
-    });
-    podcasts.filter(p => p.title.toLowerCase().includes(q) || p.host.toLowerCase().includes(q)).slice(0, 3).forEach(p => {
-      results.push({ type: 'podcast', id: `podcast-${p.id}`, title: p.title, subtitle: p.host, libraryQuery: p.title });
-    });
-    const typeLabel: Record<string, string> = { pelicula: 'Película', serie: 'Serie', documental: 'Documental' };
-    catalog.filter(m => m.title.toLowerCase().includes(q) || m.director.toLowerCase().includes(q)).slice(0, 5).forEach(m => {
-      results.push({ type: 'media', id: `media-${m.id}`, title: m.title, subtitle: `${typeLabel[m.type]} • ${m.year}`, mediaQuery: m.title });
-    });
+    ufoCases
+      .filter((item) => item.title.toLowerCase().includes(q) || item.country.toLowerCase().includes(q))
+      .slice(0, 5)
+      .forEach((item) => {
+        results.push({
+          type: 'case',
+          id: `case-${item.id}`,
+          title: item.title,
+          subtitle: `${item.date.split('-')[0]} · ${item.country}`,
+          caseId: item.id,
+        });
+      });
+    investigators
+      .filter(
+        (item) =>
+          item.name.toLowerCase().includes(q) ||
+          item.country.toLowerCase().includes(q) ||
+          item.specialty.toLowerCase().includes(q),
+      )
+      .slice(0, 3)
+      .forEach((item) => {
+        results.push({
+          type: 'investigator',
+          id: `inv-${item.id}`,
+          title: item.name,
+          subtitle: item.specialty,
+          investigatorId: item.id,
+        });
+      });
+    books
+      .filter(
+        (item) => item.title.toLowerCase().includes(q) || item.authors.some((author) => author.toLowerCase().includes(q)),
+      )
+      .slice(0, 3)
+      .forEach((item) => {
+        results.push({
+          type: 'book',
+          id: `book-${item.id}`,
+          title: item.title,
+          subtitle: item.authors.join(', '),
+          libraryQuery: item.title,
+        });
+      });
+    podcasts
+      .filter((item) => item.title.toLowerCase().includes(q) || item.host.toLowerCase().includes(q))
+      .slice(0, 3)
+      .forEach((item) => {
+        results.push({
+          type: 'podcast',
+          id: `podcast-${item.id}`,
+          title: item.title,
+          subtitle: item.host,
+          libraryQuery: item.title,
+        });
+      });
+    const mediaLabels: Record<string, string> = {
+      pelicula: 'Película',
+      serie: 'Serie',
+      documental: 'Documental',
+    };
+    catalog
+      .filter((item) => item.title.toLowerCase().includes(q) || item.director.toLowerCase().includes(q))
+      .slice(0, 5)
+      .forEach((item) => {
+        results.push({
+          type: 'media',
+          id: `media-${item.id}`,
+          title: item.title,
+          subtitle: `${mediaLabels[item.type]} · ${item.year}`,
+          mediaQuery: item.title,
+        });
+      });
   }
 
-  const resultIcon = (r: SearchResult) => {
-    if (r.type === 'case') return <MapPin className="w-4 h-4 text-aurora-cyan" />;
-    if (r.type === 'investigator') return <Users className="w-4 h-4 text-aurora-cyan" />;
-    if (r.type === 'book') return <Book className="w-4 h-4 text-aurora-cyan" />;
-    if (r.type === 'podcast') return <Headphones className="w-4 h-4 text-aurora-cyan" />;
-    return <Film className="w-4 h-4 text-aurora-cyan" />;
+  const resultIcon = (result: SearchResult) => {
+    if (result.type === 'case') return <MapPin className="h-4 w-4" aria-hidden="true" />;
+    if (result.type === 'investigator') return <Users className="h-4 w-4" aria-hidden="true" />;
+    if (result.type === 'book') return <Book className="h-4 w-4" aria-hidden="true" />;
+    if (result.type === 'podcast') return <Headphones className="h-4 w-4" aria-hidden="true" />;
+    return <Film className="h-4 w-4" aria-hidden="true" />;
   };
 
-  const goToResult = (r: SearchResult) => {
+  const goToResult = (result: SearchResult) => {
     setIsOpen(false);
-    if (r.caseId) return navigate(`/mapa?case=${r.caseId}`);
-    if (r.investigatorId) return navigate(`/investigadores?highlight=${r.investigatorId}`);
-    if (r.libraryQuery) return navigate(`/biblioteca?q=${encodeURIComponent(r.libraryQuery)}`);
-    if (r.mediaQuery) return navigate(`/catalogo?q=${encodeURIComponent(r.mediaQuery)}`);
+    if (result.caseId) return navigate(`/expedientes/${result.caseId}`);
+    if (result.investigatorId) return navigate(`/investigadores?highlight=${result.investigatorId}`);
+    if (result.libraryQuery) return navigate(`/biblioteca?q=${encodeURIComponent(result.libraryQuery)}`);
+    if (result.mediaQuery) return navigate(`/catalogo?q=${encodeURIComponent(result.mediaQuery)}`);
     return navigate(`/catalogo?q=${encodeURIComponent(query)}`);
   };
 
@@ -89,11 +202,18 @@ export default function GlobalSearch() {
 
   return (
     <>
-      <button onClick={() => setIsOpen(true)} className="flex items-center gap-3 px-4 py-2 bg-aurora-charcoal/60 backdrop-blur-md border border-white/10 hover:border-aurora-cyan/50 rounded-lg text-sm transition-all">
-        <Search className="w-4 h-4 text-gray-400" />
-        <span className="text-gray-400 hidden sm:inline">Buscar...</span>
-        <span className="hidden md:flex items-center gap-1 px-2 py-0.5 bg-white/5 rounded text-[10px] text-gray-500">
-          <Command className="w-3 h-3" />K
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => setIsOpen(true)}
+        className="inline-flex h-10 items-center gap-2 border border-ink/15 bg-paper-light px-3 text-[11px] text-ink-muted transition-colors hover:border-ink/40 hover:text-ink"
+        aria-label="Buscar en todo el archivo"
+        aria-haspopup="dialog"
+      >
+        <Search className="h-4 w-4" aria-hidden="true" />
+        <span className="hidden sm:inline">Buscar</span>
+        <span className="hidden items-center gap-0.5 border border-ink/10 px-1.5 py-0.5 font-mono text-[9px] text-ink-faint md:inline-flex">
+          <Command className="h-2.5 w-2.5" aria-hidden="true" />K
         </span>
       </button>
 
@@ -102,56 +222,119 @@ export default function GlobalSearch() {
           <div
             onClick={() => setIsOpen(false)}
             aria-hidden="true"
-            className="search-backdrop fixed inset-0 z-[2000] bg-black/70 backdrop-blur-sm"
+            className="overlay-fade fixed inset-0 z-[2000] bg-field-deep/65 backdrop-blur-sm"
           />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Buscar en todo el archivo"
-            className="search-dialog fixed top-[15%] left-1/2 -translate-x-1/2 z-[2001] w-full max-w-2xl bg-aurora-charcoal/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl overflow-hidden"
-          >
-            <div className="flex items-center gap-3 px-5 py-4 border-b border-white/5">
-              <Search className="w-5 h-5 text-aurora-cyan" />
+          <div className="pointer-events-none fixed inset-0 z-[2001] flex items-start justify-center px-4 pt-[10vh]">
+            <div
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="buscador-titulo"
+              className="overlay-rise pointer-events-auto w-full max-w-2xl border border-ink/20 bg-paper-light shadow-[0_28px_90px_rgba(10,36,32,0.28)]"
+            >
+            <h2 id="buscador-titulo" className="sr-only">
+              Buscar en todo el archivo
+            </h2>
+            <div className="flex items-center gap-3 border-b border-ink/15 px-5 py-4">
+              <Search className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden="true" />
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') handleSearch(); }}
-                placeholder="Buscar en todo el archivo..."
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') handleSearch();
+                }}
+                placeholder="Buscar casos, cine, libros, investigadores…"
                 aria-label="Término de búsqueda"
-                className="flex-1 bg-transparent text-white placeholder-gray-500 focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-ink-faint focus:outline-none"
               />
               {query.length >= 2 && (
                 <button
+                  type="button"
                   onClick={handleSearch}
-                  className="flex items-center gap-1 px-3 py-1.5 bg-aurora-cyan/10 border border-aurora-cyan/30 rounded-lg text-xs font-semibold text-aurora-cyan hover:bg-aurora-cyan/20 transition-all"
+                  className="hidden shrink-0 items-center gap-1.5 border border-ink/20 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-soft transition-colors hover:border-ink hover:text-ink sm:inline-flex"
                 >
-                  Ver todo <ArrowRight className="w-3 h-3" />
+                  Ver todo <ArrowRight className="h-3 w-3" aria-hidden="true" />
                 </button>
               )}
-              <button onClick={() => setIsOpen(false)} aria-label="Cerrar búsqueda" className="p-1.5 hover:bg-white/5 rounded-md"><X className="w-4 h-4 text-gray-400" /></button>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label="Cerrar búsqueda"
+                className="shrink-0 border border-transparent p-1.5 text-ink-muted transition-colors hover:border-ink/20 hover:text-ink"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
             </div>
-            <div className="max-h-[60vh] overflow-y-auto custom-scrollbar">
-              {results.length === 0 ? (
-                <div className="p-8 text-center text-sm text-gray-500">
-                  {query.length === 0 ? 'Empieza a escribir' : `Sin resultados para "${query}"`}
+
+            <div className="max-h-[60vh] overflow-y-auto">
+              {query.length === 0 ? (
+                <div className="px-5 py-7">
+                  <p className="eyebrow">Búsquedas frecuentes</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {suggestions.map((suggestion) => (
+                      <button
+                        key={suggestion}
+                        type="button"
+                        onClick={() => {
+                          setQuery(suggestion);
+                          inputRef.current?.focus();
+                        }}
+                        className="chip"
+                      >
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-5 max-w-md text-xs leading-relaxed text-ink-muted">
+                    El buscador recorre expedientes, catálogo, biblioteca, podcasts e investigadores. Escribí al
+                    menos dos letras.
+                  </p>
+                </div>
+              ) : results.length === 0 ? (
+                <div className="px-5 py-10 text-center">
+                  <p className="font-display text-xl text-ink">Sin resultados para “{query}”</p>
+                  <p className="mt-1.5 text-xs text-ink-muted">
+                    Probá con un país, un año, un título o el apellido de un investigador.
+                  </p>
                 </div>
               ) : (
                 <div className="p-2">
-                  {results.map((r) => (
-                    <button key={r.id} onClick={() => goToResult(r)} className="w-full flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-white/5 text-left">
-                      <div className="w-9 h-9 rounded-lg bg-aurora-cyan/10 flex items-center justify-center">
-                        {resultIcon(r)}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-white truncate">{r.title}</p>
-                        <p className="text-xs text-gray-500 truncate">{r.subtitle}</p>
-                      </div>
+                  <p className="eyebrow px-3 pb-1 pt-2">
+                    {results.length} {results.length === 1 ? 'resultado' : 'resultados'}
+                  </p>
+                  {results.map((result) => (
+                    <button
+                      key={result.id}
+                      type="button"
+                      onClick={() => goToResult(result)}
+                      className="group flex w-full items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-paper-deep"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-ink/10 bg-paper text-ink-soft">
+                        {resultIcon(result)}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium text-ink">{result.title}</span>
+                        <span className="mt-0.5 block truncate text-xs text-ink-muted">{result.subtitle}</span>
+                      </span>
+                      <span className="hidden shrink-0 font-mono text-[9px] uppercase tracking-[0.08em] text-ink-muted sm:block">
+                        {resultKindLabels[result.type]}
+                      </span>
+                      <ArrowRight
+                        className="h-4 w-4 shrink-0 text-ink-faint transition-transform group-hover:translate-x-0.5 group-hover:text-signal"
+                        aria-hidden="true"
+                      />
                     </button>
                   ))}
                 </div>
               )}
+            </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/15 px-5 py-3 font-mono text-[9px] uppercase tracking-[0.1em] text-ink-muted">
+                <span>{query.length >= 2 ? 'Enter · buscar en el catálogo' : 'Escribí al menos 2 caracteres'}</span>
+                <span>Esc · cerrar</span>
+              </div>
             </div>
           </div>
         </>

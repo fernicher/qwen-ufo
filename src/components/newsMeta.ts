@@ -1,12 +1,25 @@
 import { MessageCircle, Newspaper, Cloud, Play } from 'lucide-react';
 import type { NewsSource } from '../hooks/useNews';
 
+/**
+ * Metadatos de cada fuente. `color` se mantiene en la paleta del archivo
+ * (bermellón y verdes profundos) para cualquier consumidor que lo use.
+ */
 export const sourceMeta: Record<NewsSource, { label: string; color: string; Icon: typeof Newspaper }> = {
-  reddit: { label: 'Reddit', color: '#ff4500', Icon: MessageCircle },
-  news: { label: 'Prensa', color: '#22d3ee', Icon: Newspaper },
-  bluesky: { label: 'Bluesky', color: '#0a7aff', Icon: Cloud },
-  youtube: { label: 'YouTube', color: '#ff0000', Icon: Play },
+  reddit: { label: 'Reddit', color: '#D9482B', Icon: MessageCircle },
+  news: { label: 'Prensa', color: '#12342E', Icon: Newspaper },
+  bluesky: { label: 'Bluesky', color: '#1C473F', Icon: Cloud },
+  youtube: { label: 'YouTube', color: '#B3371E', Icon: Play },
 };
+
+/** Dominio de la fuente original, para dar contexto en la sala de prensa. */
+export function sourceHost(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+}
 
 export function timeAgo(iso: string): string {
   const secs = (Date.now() - new Date(iso).getTime()) / 1000;

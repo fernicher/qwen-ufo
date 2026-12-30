@@ -1,8 +1,12 @@
 import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
 
-interface Props { children: ReactNode }
-interface State { error: Error | null }
+interface Props {
+  children: ReactNode;
+}
+interface State {
+  error: Error | null;
+}
 
 /**
  * Red de seguridad para una ruta: si un componente lanza durante el render, la
@@ -26,24 +30,24 @@ export default class ErrorBoundary extends Component<Props, State> {
     if (!error) return this.props.children;
 
     return (
-      <div role="alert" className="min-h-[70vh] flex items-center justify-center px-4">
-        <div className="max-w-lg w-full bg-aurora-charcoal/70 border border-white/10 rounded-2xl p-8 text-center">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-aurora-cyan mb-3">Archivo interrumpido</p>
-          <h1 className="font-display font-bold text-2xl text-white mb-2">Esta página no pudo cargarse</h1>
-          <p className="text-sm text-gray-400 mb-6">
-            El fallo está registrado en la consola del navegador. Puedes reintentar o volver a la portada.
+      <div role="alert" className="flex min-h-[70vh] items-center justify-center px-5 py-20">
+        <div className="w-full max-w-xl border border-ink/15 bg-paper-light p-8 sm:p-12">
+          <p className="eyebrow-lg text-signal">
+            <span className="inline-block h-2 w-2 bg-signal" aria-hidden="true" />
+            Archivo interrumpido
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <button
-              onClick={() => this.setState({ error: null })}
-              className="px-5 py-2.5 rounded-xl border border-white/15 text-sm font-semibold text-white hover:bg-white/5 transition-colors"
-            >
+          <h1 className="mt-5 font-display text-4xl leading-[1.02] tracking-[-0.03em] text-ink sm:text-5xl">
+            Esta página no pudo cargarse.
+          </h1>
+          <p className="mt-4 text-sm leading-relaxed text-ink-soft">
+            El fallo quedó registrado en la consola del navegador. Puedes reintentar la carga o volver a la portada
+            del archivo.
+          </p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <button type="button" onClick={() => this.setState({ error: null })} className="btn btn-outline">
               Reintentar
             </button>
-            <a
-              href="/"
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-aurora-cyan to-blue-500 text-aurora-black text-sm font-bold hover:brightness-110 transition-all"
-            >
+            <a href="/" className="btn btn-primary">
               Volver al inicio
             </a>
           </div>

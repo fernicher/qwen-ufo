@@ -38,7 +38,7 @@ export interface RouteMeta {
   };
 }
 
-const SITE_NAME = 'Project Aurora';
+const SITE_NAME = 'Archivo Aurora';
 const year = (date: string) => date.slice(0, 4);
 
 /** Recorta al límite que muestran los buscadores, sin cortar palabras por la mitad. */
@@ -79,7 +79,7 @@ export function routeMetas(siteUrl: string): RouteMeta[] {
         name: SITE_NAME,
         url: `${siteUrl}/`,
         inLanguage: 'es',
-        description: 'Archivo multimedia en español sobre el fenómeno OVNI/UAP.',
+        description: 'Archivo editorial en español sobre el fenómeno UAP: expedientes, mapa, cine, biblioteca y noticias con fuentes y contexto.',
       },
     },
     {
@@ -228,7 +228,7 @@ export function routeMetas(siteUrl: string): RouteMeta[] {
    * un titular corto y una etiqueta de sección, así que se declaran aparte.
    */
   const PORTADAS: Record<string, { kicker: string; titulo: string; pie?: string }> = {
-    '/': { kicker: 'Archivo OVNI · UAP', titulo: 'La verdad está más cerca que nunca', pie: `${ufoCases.length} casos documentados de ${paises} países` },
+    '/': { kicker: 'Archivo público · UAP', titulo: 'El cielo no es un misterio. Es un archivo abierto.', pie: `${ufoCases.length} casos documentados de ${paises} países` },
     '/expedientes': { kicker: 'Expedientes', titulo: 'Casos documentados, uno por uno', pie: `${ufoCases.length} expedientes` },
     '/mapa': { kicker: 'Mapa', titulo: 'Dónde ocurrió cada avistamiento', pie: `${paises} países` },
     '/catalogo': { kicker: 'Catálogo', titulo: 'Cine y series sobre el fenómeno', pie: `${catalog.length} títulos` },

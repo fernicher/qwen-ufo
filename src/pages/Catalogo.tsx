@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, Film, Tv, Radio, LayoutGrid, X } from 'lucide-react';
+import { Search, Film, Tv, Radio, LayoutGrid, X, RotateCcw } from 'lucide-react';
 import { catalog } from '../data/catalog';
 import type { CatalogType, CatalogTheme } from '../data/catalog';
 import { collections } from '../data/collections';
@@ -10,11 +10,11 @@ import PageHero from '../components/PageHero';
 
 type Filter = 'todos' | CatalogType;
 
-const filters: { id: Filter; label: string; icon: typeof Film; color: string }[] = [
-  { id: 'todos', label: 'Todo', icon: LayoutGrid, color: '#e5e7eb' },
-  { id: 'pelicula', label: 'Películas', icon: Film, color: '#22d3ee' },
-  { id: 'serie', label: 'Series', icon: Tv, color: '#c084fc' },
-  { id: 'documental', label: 'Documentales', icon: Radio, color: '#fbbf24' },
+const filters: { id: Filter; label: string; icon: typeof Film }[] = [
+  { id: 'todos', label: 'Todo', icon: LayoutGrid },
+  { id: 'pelicula', label: 'Películas', icon: Film },
+  { id: 'serie', label: 'Series', icon: Tv },
+  { id: 'documental', label: 'Documentales', icon: Radio },
 ];
 
 export default function Catalogo() {
@@ -39,6 +39,13 @@ export default function Catalogo() {
 
   const clearTheme = () => { setTheme(null); setSearchParams({}); };
 
+  const resetFilters = () => {
+    setQuery('');
+    setFilter('todos');
+    setTheme(null);
+    setSearchParams({});
+  };
+
   const activeCollection = theme ? collections.find((c) => c.route === `/catalogo?tema=${theme}`) : null;
 
   const results = useMemo(() => {
@@ -57,63 +64,165 @@ export default function Catalogo() {
     documental: catalog.filter((c) => c.type === 'documental').length,
   }), []);
 
+  const emptyTitle = query.trim()
+    ? `No hay títulos que coincidan con «${query.trim()}».`
+    : activeCollection
+      ? `No hay títulos disponibles en «${activeCollection.title}» con este formato.`
+      : 'No hay títulos con esta combinación de filtros.';
+
   return (
     <div className="min-h-screen">
       <PageHero
         scene="catalogo"
-        accent="#a78bfa"
+        accent="#D9482B"
         badge="Archivo Multimedia"
-        title={<>Cine <span className="text-[#a78bfa]">OVNI / UAP</span></>}
+        title={<>Cine <em className="italic">OVNI / UAP</em></>}
         subtitle={`Selección curada de ${catalog.length} títulos: ${counts.pelicula} películas, ${counts.serie} series y ${counts.documental} documentales`}
       />
-      <div className="px-4 pb-12 pt-10">
-      <div className="max-w-7xl mx-auto">
 
-        <div className="relative max-w-2xl mx-auto mb-6">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => handleQuery(e.target.value)}
-            placeholder="Buscar por título, director o año..."
-            className="w-full bg-aurora-charcoal border border-white/10 rounded-xl py-4 pl-12 pr-4 text-white placeholder-gray-500 focus:outline-none focus:border-aurora-cyan/50"
-          />
+      <section className="shell pb-20 pt-10 sm:pt-14" aria-labelledby="catalogo-indice">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <p className="eyebrow flex items-center gap-2">
+              <span className="inline-block h-1.5 w-1.5 shrink-0 bg-signal" aria-hidden="true" />
+              Índice del archivo audiovisual
+            </p>
+            <h2
+              id="catalogo-indice"
+              className="mt-3 font-display text-[clamp(1.8rem,3.2vw,2.6rem)] leading-[1] tracking-[-0.03em] text-ink"
+            >
+              Sala de proyección
+            </h2>
+          </div>
+
+          <div className="w-full lg:w-[400px]">
+            <label htmlFor="catalogo-buscar" className="field-label">
+              Buscar en el catálogo
+            </label>
+            <div className="relative mt-2">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <input
+                id="catalogo-buscar"
+                type="search"
+                value={query}
+                onChange={(e) => handleQuery(e.target.value)}
+                placeholder="Título, director o año…"
+                autoComplete="off"
+                className="input h-12 pl-10 pr-11 [&::-webkit-search-cancel-button]:hidden"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => handleQuery('')}
+                  aria-label="Limpiar búsqueda"
+                  className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[2px] text-ink-muted transition-colors hover:bg-paper hover:text-ink"
+                >
+                  <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-6">
-          {filters.map((f) => {
-            const Icon = f.icon;
-            const active = filter === f.id;
-            return (
-              <button
-                key={f.id}
-                onClick={() => setFilter(f.id)}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border transition-colors"
-                style={active ? { background: f.color, borderColor: f.color, color: '#0a0a0c' } : { borderColor: `${f.color}44`, color: '#9ca3af', background: `${f.color}12` }}
-              >
-                <Icon className="w-4 h-4" /> {f.label}
-              </button>
-            );
-          })}
+        <div className="mt-7 flex flex-col gap-4 border-y border-ink/15 py-5 md:flex-row md:items-center md:justify-between">
+          <div role="group" aria-label="Filtrar por formato" className="flex flex-wrap items-center gap-2">
+            {filters.map((f) => {
+              const Icon = f.icon;
+              const active = filter === f.id;
+              const count = f.id === 'todos' ? catalog.length : counts[f.id];
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setFilter(f.id)}
+                  aria-pressed={active}
+                  className={`chip ${active ? 'chip-active' : ''}`}
+                >
+                  <Icon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  {f.label}
+                  <span
+                    className={`ml-0.5 font-mono text-[9px] tabular-nums ${
+                      active ? 'text-paper/65' : 'text-ink-muted'
+                    }`}
+                  >
+                    {String(count).padStart(2, '0')}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <p
+            role="status"
+            aria-live="polite"
+            className="font-mono text-[10px] uppercase leading-none tracking-[0.14em] text-ink-muted"
+          >
+            {String(results.length).padStart(2, '0')} {results.length === 1 ? 'título' : 'títulos'} en pantalla
+          </p>
         </div>
 
         {activeCollection && (
-          <div className="flex justify-center mb-10">
-            <button onClick={clearTheme} className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-aurora-cyan/10 border border-aurora-cyan/30 text-aurora-cyan hover:bg-aurora-cyan/20">
-              <span>{activeCollection.icon}</span> Colección: {activeCollection.title} <X className="w-3.5 h-3.5" />
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 border-l-2 border-signal bg-signal-soft px-4 py-3">
+            <span className="eyebrow text-signal-dark">Colección activa</span>
+            <span className="hidden h-3 w-px bg-signal/30 sm:block" aria-hidden="true" />
+            <span className="font-display text-[1.05rem] leading-none text-ink">
+              {activeCollection.title}
+            </span>
+            <button
+              type="button"
+              onClick={clearTheme}
+              className="ml-auto inline-flex min-h-[32px] items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-signal-dark underline decoration-signal/40 underline-offset-4 transition-colors hover:text-ink"
+            >
+              Quitar filtro
+              <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
         )}
 
-        {results.length === 0 ? (
-          <div className="text-center text-gray-500 py-16">No hay títulos que coincidan con "{query}".</div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
-            {results.map((item) => <CatalogCard key={item.id} item={item} />)}
-          </div>
-        )}
-      </div>
-      </div>
+        <div className="mt-8">
+          {results.length === 0 ? (
+            <div className="relative overflow-hidden border border-field bg-field-deep text-paper blueprint-dark">
+              <div className="relative grid gap-6 p-8 sm:grid-cols-[auto_1fr] sm:items-start sm:gap-10 sm:p-12">
+                <p
+                  className="font-display text-[4rem] leading-[0.8] tracking-[-0.04em] text-brass sm:text-[6rem]"
+                  aria-hidden="true"
+                >
+                  00
+                </p>
+                <div className="min-w-0">
+                  <p className="eyebrow-lg text-paper/60">Sin coincidencias</p>
+                  <h3 className="mt-4 max-w-2xl break-words font-display text-[clamp(1.7rem,3vw,2.5rem)] leading-[1.05] tracking-[-0.025em] text-paper">
+                    {emptyTitle}
+                  </h3>
+                  <p className="mt-4 max-w-xl text-[14px] leading-[1.7] text-paper/75">
+                    Probá con otro título, director o año, o quitá los filtros para volver al índice
+                    completo de {catalog.length} títulos.
+                  </p>
+                  <button type="button" onClick={resetFilters} className="btn btn-light mt-6">
+                    <RotateCcw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    Ver todo el catálogo
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <ul
+              role="list"
+              className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4 lg:gap-x-6 xl:grid-cols-5"
+            >
+              {results.map((item) => (
+                <li key={item.id} className="min-w-0">
+                  <CatalogCard item={item} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

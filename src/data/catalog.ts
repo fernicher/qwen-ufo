@@ -1,6 +1,6 @@
 export type CatalogType = 'pelicula' | 'serie' | 'documental';
 
-/** ids de las colecciones temáticas de la Home (ver src/data/collections.ts). */
+/** ids de las colecciones temáticas del catálogo (ver src/data/collections.ts). */
 export type CatalogTheme = 'pentagono' | 'encuentros' | 'abducciones' | 'area51';
 
 export interface CatalogItem {

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const SITE_NAME = 'Project Aurora';
+const SITE_NAME = 'Archivo Aurora';
 
 /**
  * Cambia el título de la pestaña del navegador mientras el componente
@@ -10,7 +10,7 @@ const SITE_NAME = 'Project Aurora';
 export function useDocumentTitle(title?: string) {
   useEffect(() => {
     const previous = document.title;
-    document.title = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} — Archivo Desclasificado UAP`;
+    document.title = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} — Archivo UAP en español`;
     return () => {
       document.title = previous;
     };

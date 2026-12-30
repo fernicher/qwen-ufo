@@ -12,8 +12,8 @@ function countryName(code: string): string {
 }
 
 export default function VisitorMap({ countries }: { countries: CountryHit[] }) {
-  const points = countries.filter((c) => countryCentroids[c.code]);
-  const max = points.length ? Math.max(...points.map((p) => p.count)) : 1;
+  const points = countries.filter((country) => countryCentroids[country.code]);
+  const max = points.length ? Math.max(...points.map((point) => point.count)) : 1;
 
   return (
     <MapContainer
@@ -21,24 +21,25 @@ export default function VisitorMap({ countries }: { countries: CountryHit[] }) {
       zoom={1}
       minZoom={1}
       maxZoom={6}
-      className="w-full h-full z-0 rounded-2xl"
+      className="aurora-visitor-map h-full w-full"
       zoomControl={false}
       attributionControl={false}
       scrollWheelZoom={false}
       worldCopyJump
     >
-      <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
-      {points.map((c) => {
-        const radius = 5 + 18 * Math.sqrt(c.count / max);
+      <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} />
+      {points.map((country) => {
+        const radius = 5 + 16 * Math.sqrt(country.count / max);
         return (
           <CircleMarker
-            key={c.code}
-            center={countryCentroids[c.code]}
+            key={country.code}
+            center={countryCentroids[country.code]}
             radius={radius}
-            pathOptions={{ color: '#22d3ee', weight: 1.5, fillColor: '#06b6d4', fillOpacity: 0.4 }}
+            pathOptions={{ color: '#12342E', weight: 1.5, fillColor: '#D9482B', fillOpacity: 0.5 }}
           >
             <Tooltip direction="top" offset={[0, -4]} opacity={1}>
-              <span className="font-semibold">{countryName(c.code)}</span>: {c.count.toLocaleString('es-AR')}
+              <span className="font-semibold">{countryName(country.code)}</span>:{' '}
+              {country.count.toLocaleString('es-AR')}
             </Tooltip>
           </CircleMarker>
         );

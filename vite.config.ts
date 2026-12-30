@@ -74,7 +74,7 @@ export default defineConfig(({ mode }) => {
               const portada = `${siteUrl}${portadas[meta.path]}`;
               html = setMeta(html, 'property="og:image"', portada);
               html = setMeta(html, 'name="twitter:image"', portada);
-              html = setMeta(html, 'property="og:image:alt"', `${meta.og?.kicker ?? 'Project Aurora'}: ${meta.og?.titulo ?? meta.title}`);
+              html = setMeta(html, 'property="og:image:alt"', `${meta.og?.kicker ?? 'Archivo Aurora'}: ${meta.og?.titulo ?? meta.title}`);
             }
 
             if (meta.noindex) {
