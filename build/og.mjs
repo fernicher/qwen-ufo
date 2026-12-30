@@ -4,15 +4,9 @@
  * Sin esto todas las URLs comparten la miniatura de la portada: alguien comparte
  * el expediente de Trelew por WhatsApp y se ve igual que la página de inicio.
  *
- * Se hace en el build y no en tiempo de ejecución a propósito. Una función que
- * dibuje la imagen al vuelo se puede probar sólo una vez desplegada; esto se
- * verifica localmente, no agrega funciones al proyecto y sirve archivos
- * estáticos, que es lo más rápido y barato de servir.
- *
- * satori maqueta el texto y lo convierte a trazos con las fuentes reales del
- * sitio, así que el resultado no depende de qué fuentes tenga instaladas la
- * máquina que compila. resvg lo pasa a PNG y sharp… no hace falta: el PNG de
- * 1200×630 pesa poco porque el fondo es plano.
+ * La plantilla replica la identidad editorial del sitio: papel cálido, tinta,
+ * Newsreader y una placa de señal en verde profundo. Satori maqueta el texto y
+ * resvg lo rasteriza a PNG en `dist/og/`.
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -20,20 +14,45 @@ import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
+import { decompress } from 'wawoff2';
 
 const require = createRequire(import.meta.url);
 
 const ANCHO = 1200;
 const ALTO = 630;
-const FONDO = '#0a0a0c';
-const CIAN = '#22d3ee';
+const PAPEL = '#F3EFE5';
+const PAPEL_CLARO = '#FAF8F2';
+const TINTA = '#151815';
+const TINTA_SUAVE = '#3A443D';
+const TINTA_MUTED = '#68736B';
+const SENAL = '#D9482B';
+const CAMPO = '#0A2420';
 
 /** Las fuentes salen de node_modules, así no hay binarios en el repositorio. */
-function cargarFuentes() {
+async function cargarFuentes() {
   const ruta = (paquete, archivo) => join(dirname(require.resolve(`${paquete}/package.json`)), 'files', archivo);
+  // wawoff2 comparte memoria interna entre llamadas: descomprimir en serie y copiar
+  // a un Buffer propio antes de pasar la fuente a satori.
+  const news400 = Buffer.from(
+    await decompress(readFileSync(ruta('@fontsource/newsreader', 'newsreader-latin-400-normal.woff2'))),
+  );
+  const news500 = Buffer.from(
+    await decompress(readFileSync(ruta('@fontsource/newsreader', 'newsreader-latin-500-normal.woff2'))),
+  );
+  const mono500 = Buffer.from(
+    await decompress(readFileSync(ruta('@fontsource/ibm-plex-mono', 'ibm-plex-mono-latin-500-normal.woff2'))),
+  );
+
   return [
-    { name: 'Space Grotesk', weight: 700, style: 'normal', data: readFileSync(ruta('@fontsource/space-grotesk', 'space-grotesk-latin-700-normal.woff')) },
-    { name: 'Inter', weight: 400, style: 'normal', data: readFileSync(ruta('@fontsource/inter', 'inter-latin-400-normal.woff')) },
+    { name: 'Newsreader', weight: 400, style: 'normal', data: news400 },
+    { name: 'Newsreader', weight: 500, style: 'normal', data: news500 },
+    {
+      name: 'Inter',
+      weight: 400,
+      style: 'normal',
+      data: readFileSync(ruta('@fontsource/inter', 'inter-latin-400-normal.woff')),
+    },
+    { name: 'IBM Plex Mono', weight: 500, style: 'normal', data: mono500 },
   ];
 }
 
@@ -43,67 +62,197 @@ const h = (type, style, ...children) => ({
   props: { style: { display: 'flex', ...style }, children: children.flat().filter(Boolean) },
 });
 
-// Estrellas fijas, con la misma sensación que el fondo del sitio. Deterministas
-// para que dos builds seguidos generen imágenes idénticas.
-function mulberry32(seed) {
-  return () => {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const rand = mulberry32(20260813);
-const ESTRELLAS = Array.from({ length: 70 }).map(() => ({
-  left: Math.round(rand() * ANCHO),
-  top: Math.round(rand() * 420),
-  size: rand() < 0.8 ? 2 : 3,
-  opacity: 0.15 + rand() * 0.5,
-}));
-
 /** El titular largo se achica para que nunca desborde ni se corte. */
 function cuerpoTitulo(texto) {
-  if (texto.length > 78) return 46;
-  if (texto.length > 52) return 56;
-  if (texto.length > 32) return 66;
+  if (texto.length > 78) return 44;
+  if (texto.length > 52) return 54;
+  if (texto.length > 32) return 64;
   return 74;
+}
+
+/** Marca gráfica: horizonte, órbita y punto de señal. */
+function marca() {
+  return h(
+    'div',
+    {
+      width: 40,
+      height: 40,
+      background: TINTA,
+      position: 'relative',
+      overflow: 'hidden',
+      marginRight: 14,
+      flexShrink: 0,
+    },
+    h('div', {
+      position: 'absolute',
+      left: 8,
+      right: 8,
+      top: 27,
+      height: 1,
+      background: PAPEL_CLARO,
+    }),
+    h('div', {
+      position: 'absolute',
+      left: 11,
+      top: 17,
+      width: 18,
+      height: 18,
+      borderRadius: 18,
+      border: `1px solid ${PAPEL_CLARO}`,
+      clipPath: 'inset(0 0 9px 0)',
+    }),
+    h('div', {
+      position: 'absolute',
+      right: 7,
+      top: 7,
+      width: 4,
+      height: 4,
+      borderRadius: 4,
+      background: SENAL,
+    }),
+  );
+}
+
+function placaSenal() {
+  const anillo = (radio) =>
+    h('div', {
+      position: 'absolute',
+      left: 196 - radio,
+      top: 300 - radio,
+      width: radio * 2,
+      height: radio * 2,
+      borderRadius: radio,
+      border: '1px solid rgba(250,248,242,0.18)',
+    });
+
+  return h(
+    'div',
+    {
+      position: 'absolute',
+      right: 0,
+      top: 0,
+      width: 392,
+      height: ALTO,
+      background: CAMPO,
+      overflow: 'hidden',
+    },
+    // Retícula
+    ...[72, 144, 216, 288, 360].map((y) =>
+      h('div', { position: 'absolute', left: 0, right: 0, top: y, height: 1, background: 'rgba(250,248,242,0.055)' }),
+    ),
+    ...[72, 144, 216, 288, 360].map((x) =>
+      h('div', { position: 'absolute', top: 0, bottom: 0, left: x, width: 1, background: 'rgba(250,248,242,0.055)' }),
+    ),
+    anillo(168),
+    anillo(126),
+    anillo(84),
+    anillo(42),
+    // Ejes
+    h('div', { position: 'absolute', left: 28, right: 28, top: 300, height: 1, background: 'rgba(250,248,242,0.15)' }),
+    h('div', { position: 'absolute', top: 60, bottom: 60, left: 196, width: 1, background: 'rgba(250,248,242,0.15)' }),
+    // Señal
+    h('div', {
+      position: 'absolute',
+      left: 278,
+      top: 188,
+      width: 28,
+      height: 28,
+      borderRadius: 28,
+      border: '1px solid rgba(217,72,43,0.4)',
+    }),
+    h('div', {
+      position: 'absolute',
+      left: 285,
+      top: 195,
+      width: 14,
+      height: 14,
+      borderRadius: 14,
+      border: '1px solid rgba(217,72,43,0.75)',
+    }),
+    h('div', {
+      position: 'absolute',
+      left: 290,
+      top: 200,
+      width: 4,
+      height: 4,
+      borderRadius: 4,
+      background: SENAL,
+    }),
+    h('div', { position: 'absolute', left: 196, top: 300, width: 96, height: 1, background: 'rgba(217,72,43,0.75)', transform: 'rotate(-42deg)', transformOrigin: 'left center' }),
+    h('div', { position: 'absolute', left: 292, top: 196, width: 46, height: 1, background: 'rgba(217,72,43,0.55)' }),
+    h('div', { position: 'absolute', left: 338, top: 168, width: 1, height: 28, background: 'rgba(217,72,43,0.55)' }),
+    // Rótulos
+    h('div', { position: 'absolute', left: 30, top: 28, fontFamily: 'IBM Plex Mono', fontSize: 12, letterSpacing: 2, color: 'rgba(250,248,242,0.55)' }, 'LÁMINA 01 / SEÑAL'),
+    h('div', { position: 'absolute', right: 30, top: 28, fontFamily: 'IBM Plex Mono', fontSize: 12, letterSpacing: 2, color: 'rgba(250,248,242,0.55)' }, 'ARCHIVO / ABIERTO'),
+    h('div', { position: 'absolute', left: 30, top: 300, width: 26, height: 1, background: SENAL }),
+    h('div', { position: 'absolute', left: 30, top: 314, fontFamily: 'IBM Plex Mono', fontSize: 11, letterSpacing: 2, color: 'rgba(250,248,242,0.5)' }, 'UAP / LECTURA ABIERTA'),
+    h('div', { position: 'absolute', left: 30, bottom: 28, fontFamily: 'IBM Plex Mono', fontSize: 11, letterSpacing: 2, color: 'rgba(250,248,242,0.45)' }, '32°09′N / 119°34′O'),
+    h('div', { position: 'absolute', right: 30, bottom: 28, fontFamily: 'IBM Plex Mono', fontSize: 11, letterSpacing: 2, color: 'rgba(250,248,242,0.45)' }, 'RADAR + FLIR'),
+  );
 }
 
 function plantilla({ kicker, titulo, pie }) {
   return h(
     'div',
-    { width: ANCHO, height: ALTO, flexDirection: 'column', justifyContent: 'flex-end', background: FONDO, padding: 72, position: 'relative' },
+    { width: ANCHO, height: ALTO, background: PAPEL, position: 'relative', fontFamily: 'Inter' },
 
-    // Cielo
-    ...ESTRELLAS.map((e) =>
-      h('div', {
-        position: 'absolute',
-        left: e.left,
-        top: e.top,
-        width: e.size,
-        height: e.size,
-        borderRadius: e.size,
-        background: '#ffffff',
-        opacity: e.opacity,
-      }),
-    ),
+    placaSenal(),
 
-    // Resplandor del horizonte, en el cian del sitio
-    h('div', { position: 'absolute', left: 0, right: 0, bottom: 0, height: 260, background: 'linear-gradient(to top, rgba(34,211,238,0.16), rgba(10,10,12,0))' }),
+    h(
+      'div',
+      {
+        position: 'relative',
+        width: 808,
+        height: ALTO,
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        padding: '52px 48px 42px 64px',
+      },
 
-    h('div', { flexDirection: 'column', position: 'relative' },
-      h('div', { alignItems: 'center', marginBottom: 22 },
-        h('div', { width: 44, height: 3, background: CIAN, marginRight: 16 }),
-        h('div', { fontFamily: 'Inter', fontSize: 24, color: CIAN, textTransform: 'uppercase', letterSpacing: 2 }, kicker),
+      // Cabecera de marca
+      h(
+        'div',
+        { alignItems: 'center', justifyContent: 'space-between' },
+        h(
+          'div',
+          { alignItems: 'center' },
+          marca(),
+          h(
+            'div',
+            { flexDirection: 'column' },
+            h('div', { fontFamily: 'Newsreader', fontSize: 34, lineHeight: 0.9, color: TINTA, letterSpacing: -1 }, 'Aurora'),
+            h('div', { fontFamily: 'IBM Plex Mono', fontSize: 9, letterSpacing: 2.4, color: TINTA_MUTED, marginTop: 3 }, 'ARCHIVO UAP'),
+          ),
+        ),
+        h('div', { fontFamily: 'IBM Plex Mono', fontSize: 10, letterSpacing: 2, color: TINTA_MUTED }, 'ARCHIVO PÚBLICO / UAP'),
       ),
-      h('div', { fontFamily: 'Space Grotesk', fontSize: cuerpoTitulo(titulo), color: '#ffffff', lineHeight: 1.12 }, titulo),
-      pie && h('div', { fontFamily: 'Inter', fontSize: 28, color: '#9ca3af', marginTop: 20 }, pie),
-    ),
 
-    h('div', { position: 'relative', marginTop: 40, paddingTop: 24, borderTop: '1px solid rgba(255,255,255,0.12)', justifyContent: 'space-between', alignItems: 'center' },
-      h('div', { fontFamily: 'Space Grotesk', fontSize: 26, color: '#ffffff' }, 'Project Aurora'),
-      h('div', { fontFamily: 'Inter', fontSize: 22, color: '#6b7280' }, 'Archivo OVNI · UAP en español'),
+      // Titular editorial
+      h(
+        'div',
+        { flexDirection: 'column' },
+        h(
+          'div',
+          { alignItems: 'center', marginBottom: 18 },
+          h('div', { width: 26, height: 3, background: SENAL, marginRight: 10 }),
+          h('div', { fontFamily: 'IBM Plex Mono', fontSize: 15, letterSpacing: 2.4, color: TINTA_SUAVE, textTransform: 'uppercase' }, kicker),
+        ),
+        h('div', { fontFamily: 'Newsreader', fontSize: cuerpoTitulo(titulo), lineHeight: 1.02, letterSpacing: -1.4, color: TINTA, maxWidth: 680 }, titulo),
+        pie && h('div', { fontFamily: 'Inter', fontSize: 22, color: TINTA_MUTED, marginTop: 20, maxWidth: 620 }, pie),
+      ),
+
+      // Pie
+      h(
+        'div',
+        {
+          borderTop: '1px solid rgba(21,24,21,0.18)',
+          paddingTop: 16,
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        },
+        h('div', { fontFamily: 'IBM Plex Mono', fontSize: 11, letterSpacing: 2, color: TINTA_MUTED }, 'ARCHIVO AURORA / UAP EN ESPAÑOL'),
+        h('div', { fontFamily: 'IBM Plex Mono', fontSize: 11, letterSpacing: 2, color: TINTA_MUTED }, 'LEER · CONTRASTAR · PREGUNTAR'),
+      ),
     ),
   );
 }
@@ -116,16 +265,12 @@ const desdeTitle = (title) => title.split(/ [—·-] /)[0].trim();
  * `{ '/ruta': '/og/slug.png' }` para que el HTML apunte a la suya.
  */
 export async function generarPortadas(metas, outDir) {
-  const fonts = cargarFuentes();
+  const fonts = await cargarFuentes();
   const mapa = {};
   mkdirSync(join(outDir, 'og'), { recursive: true });
 
   for (const meta of metas) {
-    // La portada conserva su miniatura ilustrada (public/og.jpg): una tarjeta de
-    // texto sería un retroceso frente al dibujo de la nave y los aliens
-    if (meta.path === '/') continue;
-
-    const datos = meta.og || { kicker: 'Project Aurora', titulo: desdeTitle(meta.title) };
+    const datos = meta.og || { kicker: 'Archivo Aurora', titulo: desdeTitle(meta.title) };
     const svg = await satori(plantilla({ ...datos, titulo: datos.titulo || desdeTitle(meta.title) }), {
       width: ANCHO,
       height: ALTO,

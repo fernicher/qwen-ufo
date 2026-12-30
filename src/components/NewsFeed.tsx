@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { RadioTower, RefreshCw, ArrowRight } from 'lucide-react';
+import { RadioTower, RefreshCw, ArrowRight, RotateCcw } from 'lucide-react';
 import { useNews } from '../hooks/useNews';
 import type { NewsSource } from '../hooks/useNews';
 import NewsCard from './NewsCard';
@@ -8,14 +8,27 @@ import { sourceMeta } from './newsMeta';
 
 function Skeleton() {
   return (
-    <div className="bg-aurora-charcoal/40 border border-white/5 rounded-2xl p-4 animate-pulse">
-      <div className="flex justify-between mb-4">
-        <div className="h-4 w-16 bg-white/10 rounded" />
-        <div className="h-4 w-12 bg-white/5 rounded" />
+    <div
+      className="flex h-full animate-pulse flex-col border border-ink/10 bg-paper-light p-5 motion-reduce:animate-none"
+      aria-hidden="true"
+    >
+      <div className="flex items-center justify-between border-b border-ink/10 pb-3">
+        <div className="h-2.5 w-16 bg-paper-deep" />
+        <div className="h-2.5 w-12 bg-paper-deep" />
       </div>
-      <div className="h-3 w-full bg-white/10 rounded mb-2" />
-      <div className="h-3 w-4/5 bg-white/10 rounded mb-2" />
-      <div className="h-3 w-2/3 bg-white/5 rounded" />
+      <div className="mt-5 space-y-2.5">
+        <div className="h-3.5 w-11/12 bg-paper-deep" />
+        <div className="h-3.5 w-4/5 bg-paper-deep" />
+        <div className="h-3.5 w-2/3 bg-paper-deep" />
+      </div>
+      <div className="mt-5 space-y-2">
+        <div className="h-2.5 w-full bg-paper-deep/70" />
+        <div className="h-2.5 w-3/4 bg-paper-deep/70" />
+      </div>
+      <div className="mt-6 flex items-center justify-between border-t border-ink/10 pt-4">
+        <div className="h-2.5 w-20 bg-paper-deep" />
+        <div className="h-2.5 w-14 bg-paper-deep" />
+      </div>
     </div>
   );
 }
@@ -28,46 +41,68 @@ export default function NewsFeed() {
   const available = Array.from(new Set(items.map((i) => i.source)));
   const shown = (filter === 'all' ? items : items.filter((i) => i.source === filter)).slice(0, 6);
 
+  const countFor = (source: NewsSource | 'all') =>
+    source === 'all' ? items.length : items.filter((i) => i.source === source).length;
+
   return (
-    <section className="py-16">
-      <div className="max-w-6xl mx-auto px-4">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <span className="p-2 rounded-xl" style={{ background: '#f472b61a', border: '1px solid #f472b633' }}>
-                <RadioTower className="w-5 h-5" style={{ color: '#f472b6' }} />
-              </span>
-              <h2 className="text-3xl md:text-4xl font-display font-bold text-white">Radar de señales</h2>
-            </div>
-            <p className="text-gray-400 text-sm max-w-xl">
+    <section className="border-t border-ink/15" aria-labelledby="home-noticias-title">
+      <div className="shell py-16 sm:py-24">
+        <div className="flex flex-col gap-7 border-b border-ink/15 pb-7 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <p className="eyebrow-lg text-ink-soft">
+              <span className="inline-block h-2 w-2 bg-signal" aria-hidden="true" />
+              Sala de prensa
+            </p>
+            <h2
+              id="home-noticias-title"
+              className="mt-4 font-display text-[clamp(2.2rem,4vw,3.4rem)] font-normal leading-[1] tracking-[-0.03em] text-ink"
+            >
+              Radar de señales
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-soft">
               Últimas noticias y menciones sobre OVNIs / UAP, en tiempo casi real desde múltiples fuentes.
             </p>
           </div>
-          <button
-            onClick={() => refetch()}
-            className="flex items-center gap-2 text-xs text-gray-400 hover:text-aurora-cyan border border-white/10 hover:border-aurora-cyan/40 rounded-lg px-3 py-2 transition-colors"
-            aria-label="Actualizar noticias"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} /> Actualizar
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="btn btn-outline btn-sm"
+              aria-label="Actualizar noticias"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin motion-reduce:animate-none' : ''}`}
+                aria-hidden="true"
+              />
+              Actualizar
+            </button>
+            <Link to="/noticias" className="btn btn-primary btn-sm">
+              Ver todas las noticias
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         {available.length > 1 && (
-          <div className="flex flex-wrap gap-2 mb-6">
+          <div
+            className="flex flex-wrap items-center gap-2 pt-5"
+            role="group"
+            aria-label="Filtrar noticias por fuente"
+          >
+            <span className="eyebrow mr-2">Fuente</span>
             {(['all', ...available] as (NewsSource | 'all')[]).map((s) => {
               const label = s === 'all' ? 'Todas' : sourceMeta[s].label;
               const active = filter === s;
               return (
                 <button
                   key={s}
+                  type="button"
                   onClick={() => setFilter(s)}
-                  className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors ${
-                    active
-                      ? 'bg-aurora-cyan/15 border-aurora-cyan/50 text-aurora-cyan'
-                      : 'border-white/10 text-gray-400 hover:text-white hover:border-white/25'
-                  }`}
+                  aria-pressed={active}
+                  className={`chip ${active ? 'chip-active' : ''}`}
                 >
                   {label}
+                  <span className="font-mono text-[9px] tabular-nums opacity-60">{countFor(s)}</span>
                 </button>
               );
             })}
@@ -75,38 +110,75 @@ export default function NewsFeed() {
         )}
 
         {isLoading && (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} />)}
+          <div className="mt-8" role="status" aria-live="polite">
+            <span className="sr-only">Cargando señales…</span>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} />
+              ))}
+            </div>
           </div>
         )}
 
         {isError && (
-          <div className="bg-aurora-charcoal/40 border border-white/10 rounded-2xl p-8 text-center">
-            <p className="text-gray-300 font-display font-semibold mb-1">El radar está en silencio por ahora</p>
-            <p className="text-gray-500 text-sm">
-              El feed en vivo se sirve desde las funciones de Vercel. En local corré <code className="text-aurora-cyan">vercel dev</code> para verlo.
-            </p>
+          <div className="mt-8 border border-ink/15 bg-paper-light">
+            <div className="flex flex-col gap-5 p-6 sm:flex-row sm:items-start sm:gap-6 sm:p-8">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-ink/15 bg-paper text-signal">
+                <RadioTower className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="eyebrow">Feed fuera de línea</p>
+                <h3 className="mt-3 font-display text-[1.7rem] leading-[1.08] tracking-[-0.025em] text-ink">
+                  El radar está en silencio por ahora
+                </h3>
+                <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-ink-soft">
+                  No pudimos consultar las fuentes en este momento. Probá de nuevo en unos minutos.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 bg-paper px-6 py-4 sm:px-8">
+              <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-ink-muted">
+                El archivo sigue disponible mientras tanto
+              </p>
+              <button
+                type="button"
+                onClick={() => refetch()}
+                className="link-arrow text-ink hover:text-signal-dark"
+                aria-label="Reintentar cargar las noticias"
+              >
+                <RotateCcw
+                  className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin motion-reduce:animate-none' : ''}`}
+                  aria-hidden="true"
+                />
+                Reintentar
+              </button>
+            </div>
           </div>
         )}
 
         {!isLoading && !isError && shown.length === 0 && (
-          <p className="text-gray-500 text-sm">No hay señales recientes para este filtro.</p>
+          <div className="mt-8 border border-ink/15 bg-paper-light p-6 sm:p-8">
+            <p className="eyebrow">Sin resultados</p>
+            <h3 className="mt-3 font-display text-[1.7rem] leading-[1.08] tracking-[-0.025em] text-ink">
+              No hay señales recientes para este filtro
+            </h3>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
+              La fuente puede no tener novedades en este momento. Probá con otra fuente o volvé al índice completo.
+            </p>
+            {filter !== 'all' && (
+              <button type="button" onClick={() => setFilter('all')} className="btn btn-outline btn-sm mt-5">
+                Ver todas las fuentes
+              </button>
+            )}
+          </div>
         )}
 
         {shown.length > 0 && (
-          <>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {shown.map((item) => <NewsCard key={item.id} item={item} />)}
-            </div>
-            <div className="mt-8 text-center">
-              <Link
-                to="/noticias"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-white/5 text-white font-display font-semibold rounded-xl border border-white/10 hover:border-aurora-cyan/50 transition-colors"
-              >
-                Ver todas las noticias <ArrowRight className="w-4 h-4 text-aurora-cyan" />
-              </Link>
-            </div>
-          </>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {shown.map((item) => (
+              <NewsCard key={item.id} item={item} />
+            ))}
+          </div>
         )}
       </div>
     </section>

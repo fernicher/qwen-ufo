@@ -10,51 +10,88 @@ export default function NotFound() {
   useDocumentTitle('Señal perdida — Página no encontrada');
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-20 text-center">
-      <svg width="200" height="150" viewBox="0 0 200 150" aria-hidden="true" className="mb-8 opacity-90">
-        <defs>
-          <radialGradient id="nfGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <ellipse cx="100" cy="60" rx="90" ry="50" fill="url(#nfGlow)" />
-        <g className="hero-ship">
-          <path d="M74,44 A28,22 0 0 1 126,44 Z" fill="#22d3ee" fillOpacity="0.3" stroke="#67e8f9" strokeOpacity="0.7" strokeWidth="1.5" />
-          <ellipse cx="100" cy="46" rx="62" ry="12" fill="#0e1729" stroke="#22d3ee" strokeOpacity="0.6" strokeWidth="2" />
-          <path d="M40,48 Q100,74 160,48 Z" fill="#05070c" />
-          <circle cx="70" cy="52" r="3" fill="#22d3ee" className="hero-light" style={{ animationDuration: '1.6s' }} />
-          <circle cx="100" cy="55" r="3" fill="#22d3ee" className="hero-light" style={{ animationDuration: '2s', animationDelay: '0.4s' }} />
-          <circle cx="130" cy="52" r="3" fill="#22d3ee" className="hero-light" style={{ animationDuration: '2.4s', animationDelay: '0.8s' }} />
-        </g>
-        <polygon points="88,58 112,58 150,140 50,140" fill="url(#nfGlow)" opacity="0.6" />
-      </svg>
+    <div className="bg-paper">
+      <div className="shell grid gap-12 py-16 sm:py-24 lg:min-h-[68vh] lg:grid-cols-12 lg:items-center lg:gap-16">
+        <div className="lg:col-span-7">
+          <p className="eyebrow-lg text-ink-soft">
+            <span className="inline-block h-2 w-2 bg-signal" aria-hidden="true" />
+            Error 404 · Fuera de registro
+          </p>
+          <h1 className="mt-6 font-display text-[clamp(3rem,6.4vw,5.5rem)] font-normal leading-[0.94] tracking-[-0.04em] text-ink">
+            Señal{' '}
+            <br />
+            <em className="italic text-ink-soft">perdida</em>
+          </h1>
+          <p className="mt-6 max-w-lg text-[15px] leading-[1.75] text-ink-soft sm:text-[16px]">
+            Esta dirección no corresponde a ningún expediente del archivo. Puede que el enlace esté mal copiado o que
+            la página haya cambiado de sitio.
+          </p>
 
-      <p className="text-xs font-semibold tracking-[0.3em] text-aurora-cyan uppercase mb-4">Error 404</p>
-      <h1 className="text-3xl md:text-5xl font-display font-bold text-white mb-4">Señal perdida</h1>
-      <p className="text-gray-400 max-w-md mb-10">
-        Esta dirección no corresponde a ningún expediente del archivo. Puede que el enlace esté mal copiado o que la
-        página haya cambiado de sitio.
-      </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link to="/" className="btn btn-primary">
+              <Home className="h-4 w-4" aria-hidden="true" />
+              Volver al inicio
+            </Link>
+            <Link to="/expedientes" className="btn btn-outline">
+              <Compass className="h-4 w-4" aria-hidden="true" />
+              Ver expedientes
+            </Link>
+          </div>
 
-      <div className="flex flex-col sm:flex-row items-center gap-4">
-        <Link
-          to="/"
-          className="px-6 py-3 bg-gradient-to-r from-aurora-cyan to-blue-500 text-aurora-black font-display font-bold rounded-xl hover:brightness-110 active:scale-95 transition-all flex items-center gap-2"
-        >
-          <Home className="w-4 h-4" /> Volver al inicio
-        </Link>
-        <Link
-          to="/expedientes"
-          className="px-6 py-3 bg-white/5 border border-white/10 text-gray-200 font-display font-semibold rounded-xl hover:border-white/25 transition-colors flex items-center gap-2"
-        >
-          <Compass className="w-4 h-4" /> Ver expedientes
-        </Link>
+          <p className="mt-8 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">
+            <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            También puedes buscar desde la lupa del menú.
+          </p>
+        </div>
+
+        <div className="lg:col-span-5">
+          <div className="relative overflow-hidden border border-ink/15 bg-paper-light">
+            <div className="grid-lines">
+              <div className="relative flex aspect-square flex-col justify-between p-5 sm:p-6">
+                <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.16em] text-ink-muted">
+                  <span>Archivo Aurora</span>
+                  <span>UAP · ES</span>
+                </div>
+
+                <svg viewBox="0 0 320 280" className="mx-auto w-full max-w-[300px]" aria-hidden="true">
+                  <circle cx="160" cy="140" r="112" fill="none" stroke="#151815" strokeOpacity="0.14" />
+                  <circle
+                    cx="160"
+                    cy="140"
+                    r="84"
+                    fill="none"
+                    stroke="#151815"
+                    strokeOpacity="0.2"
+                    strokeDasharray="2 7"
+                  />
+                  <circle cx="160" cy="140" r="46" fill="none" stroke="#12342E" strokeOpacity="0.5" />
+                  <path d="M160 14V266M30 140H290" stroke="#151815" strokeOpacity="0.1" />
+                  <path d="M160 140 L160 56" stroke="#D9482B" strokeWidth="1.5" />
+                  <circle cx="160" cy="140" r="4" fill="#D9482B" />
+                  <circle cx="222" cy="98" r="3" fill="#12342E" />
+                  <circle cx="96" cy="188" r="3" fill="#12342E" />
+                  <text
+                    x="160"
+                    y="166"
+                    textAnchor="middle"
+                    fontFamily="Newsreader, Georgia, serif"
+                    fontSize="80"
+                    letterSpacing="-3"
+                    fill="#151815"
+                  >
+                    404
+                  </text>
+                </svg>
+
+                <div className="flex items-center justify-between gap-4 border-t border-ink/15 pt-3 font-mono text-[9px] uppercase tracking-[0.14em] text-ink-muted">
+                  <span>Sin coincidencia</span>
+                  <span>0 resultados</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-
-      <p className="flex items-center gap-2 text-xs text-gray-600 mt-8">
-        <Search className="w-3.5 h-3.5" /> También puedes buscar desde la lupa del menú.
-      </p>
     </div>
   );
 }

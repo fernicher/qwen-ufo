@@ -8,68 +8,79 @@ interface CaseTypeIconProps {
 }
 
 /**
- * Ilustración vectorial original por tipo de caso. No son fotos (evitamos usar
- * imágenes reales de los incidentes, que suelen ser de dudosa procedencia o
- * directamente de archivo periodístico con derechos), pero le dan a cada
- * expediente una identidad visual reconocible de un vistazo.
+ * Marcas de archivo por tipo de caso: dibujos técnicos originales, sin
+ * ilustraciones de naves ni criaturas. Cada tipo tiene una geometría propia
+ * (observación, descenso, encuentro, radar, registro fotográfico) para que se
+ * reconozca de un vistazo incluso sin color.
  */
 export default function CaseTypeIcon({ type, color, size = 64, className = '' }: CaseTypeIconProps) {
-  const common = { width: size, height: size, viewBox: '0 0 64 64', className, xmlns: 'http://www.w3.org/2000/svg' };
+  const common = {
+    width: size,
+    height: size,
+    viewBox: '0 0 64 64',
+    className,
+    xmlns: 'http://www.w3.org/2000/svg',
+    'aria-hidden': true,
+    focusable: false,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  };
 
   switch (type) {
     case 'avistamiento':
+      // Objeto en el cielo y un punto de observación en tierra con sus visuales.
       return (
         <svg {...common}>
-          <ellipse cx="32" cy="34" rx="22" ry="7" fill="none" stroke={color} strokeWidth="2" />
-          <path d="M18 34 Q32 16 46 34" fill="none" stroke={color} strokeWidth="2" />
-          <circle cx="20" cy="41" r="1.6" fill={color} />
-          <circle cx="32" cy="43" r="1.6" fill={color} />
-          <circle cx="44" cy="41" r="1.6" fill={color} />
-          <circle cx="32" cy="24" r="2" fill={color} opacity="0.6" />
+          <circle cx="32" cy="19" r="5" fill={color} />
+          <circle cx="32" cy="19" r="11" fill="none" stroke={color} strokeWidth="1.2" opacity="0.4" />
+          <path d="M32 31v10" stroke={color} strokeWidth="1.2" opacity="0.5" />
+          <path d="M11 54h42" stroke={color} strokeWidth="1.2" opacity="0.4" />
+          <path d="M25 43 12 54M39 43l13 11" fill="none" stroke={color} strokeWidth="1.4" opacity="0.75" />
+          <circle cx="32" cy="43" r="2.2" fill={color} />
         </svg>
       );
     case 'aterrizaje':
+      // Descenso y huella elíptica en el suelo.
       return (
         <svg {...common}>
-          <line x1="8" y1="48" x2="56" y2="48" stroke={color} strokeWidth="1.5" opacity="0.4" />
-          <ellipse cx="32" cy="30" rx="18" ry="6" fill="none" stroke={color} strokeWidth="2" />
-          <path d="M20 30 Q32 15 44 30" fill="none" stroke={color} strokeWidth="2" />
-          <line x1="20" y1="34" x2="14" y2="46" stroke={color} strokeWidth="1.5" />
-          <line x1="44" y1="34" x2="50" y2="46" stroke={color} strokeWidth="1.5" />
-          <ellipse cx="32" cy="48" rx="14" ry="2.5" fill="none" stroke={color} strokeWidth="1.2" opacity="0.5" />
-          <ellipse cx="32" cy="48" rx="20" ry="3.5" fill="none" stroke={color} strokeWidth="1" opacity="0.25" />
+          <path d="M19 13h26L32 32Z" fill={color} fillOpacity="0.12" stroke={color} strokeWidth="1.5" />
+          <path d="M32 32v8" fill="none" stroke={color} strokeWidth="1.2" strokeDasharray="2 3" opacity="0.6" />
+          <ellipse cx="32" cy="48" rx="19" ry="5" fill="none" stroke={color} strokeWidth="1.5" opacity="0.9" />
+          <ellipse cx="32" cy="48" rx="9" ry="2.2" fill="none" stroke={color} strokeWidth="1.2" opacity="0.55" />
+          <path d="M9 56h46" fill="none" stroke={color} strokeWidth="1.2" opacity="0.4" />
         </svg>
       );
     case 'contacto':
+      // Dos círculos que se encuentran y comparten un punto.
       return (
         <svg {...common}>
-          <path d="M24 14 L40 14 L48 40 L16 40 Z" fill={color} opacity="0.12" />
-          <path d="M24 14 L40 14 L48 40 L16 40 Z" fill="none" stroke={color} strokeWidth="1.5" opacity="0.6" />
-          <circle cx="32" cy="46" r="5" fill="none" stroke={color} strokeWidth="2" />
-          <path d="M32 51 L32 58 M27 56 L37 56" stroke={color} strokeWidth="2" strokeLinecap="round" />
-          <path d="M23 44 L41 44" stroke={color} strokeWidth="1.5" opacity="0.5" />
+          <circle cx="23" cy="32" r="12" fill="none" stroke={color} strokeWidth="1.5" />
+          <circle cx="41" cy="32" r="12" fill="none" stroke={color} strokeWidth="1.5" opacity="0.55" />
+          <path d="M23 32h18" fill="none" stroke={color} strokeWidth="1.2" opacity="0.6" />
+          <circle cx="32" cy="32" r="2.4" fill={color} />
+          <path d="M32 14v8M32 42v8" fill="none" stroke={color} strokeWidth="1.2" opacity="0.45" />
         </svg>
       );
     case 'radar':
       return (
         <svg {...common}>
-          <circle cx="32" cy="32" r="20" fill="none" stroke={color} strokeWidth="1.2" opacity="0.35" />
-          <circle cx="32" cy="32" r="13" fill="none" stroke={color} strokeWidth="1.2" opacity="0.5" />
+          <circle cx="32" cy="32" r="22" fill="none" stroke={color} strokeWidth="1.2" opacity="0.35" />
+          <circle cx="32" cy="32" r="14" fill="none" stroke={color} strokeWidth="1.2" opacity="0.5" />
           <circle cx="32" cy="32" r="6" fill="none" stroke={color} strokeWidth="1.2" opacity="0.7" />
-          <line x1="32" y1="12" x2="32" y2="52" stroke={color} strokeWidth="1" opacity="0.25" />
-          <line x1="12" y1="32" x2="52" y2="32" stroke={color} strokeWidth="1" opacity="0.25" />
-          <path d="M32 32 L32 12 A20 20 0 0 1 48 20 Z" fill={color} opacity="0.18" />
-          <circle cx="41" cy="19" r="2.2" fill={color} />
+          <path d="M32 32 32 10a22 22 0 0 1 18 9Z" fill={color} fillOpacity="0.16" />
+          <path d="M32 32V10" fill="none" stroke={color} strokeWidth="1.2" />
+          <circle cx="42" cy="20" r="2.2" fill={color} />
+          <path d="M8 32h6M50 32h6M32 8v4M32 54v-4" fill="none" stroke={color} strokeWidth="1.2" opacity="0.3" />
         </svg>
       );
     case 'fotografico':
       return (
         <svg {...common}>
-          <rect x="12" y="22" width="40" height="26" rx="3" fill="none" stroke={color} strokeWidth="2" />
-          <rect x="24" y="16" width="16" height="7" rx="2" fill="none" stroke={color} strokeWidth="2" />
-          <circle cx="32" cy="35" r="9" fill="none" stroke={color} strokeWidth="2" />
-          <circle cx="32" cy="35" r="4" fill={color} opacity="0.5" />
-          <circle cx="45" cy="27" r="1.4" fill={color} />
+          <rect x="10" y="18" width="44" height="32" fill="none" stroke={color} strokeWidth="1.5" />
+          <path d="M24 18v-5h16v5" fill="none" stroke={color} strokeWidth="1.5" />
+          <circle cx="32" cy="34" r="9" fill="none" stroke={color} strokeWidth="1.5" />
+          <circle cx="32" cy="34" r="4" fill={color} fillOpacity="0.5" />
+          <path d="M46 25h2" fill="none" stroke={color} strokeWidth="1.5" opacity="0.6" />
         </svg>
       );
     default:

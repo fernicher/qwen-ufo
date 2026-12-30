@@ -1,52 +1,121 @@
 import { Link } from 'react-router-dom';
-import { Globe, BookOpen, Award, ArrowRight } from 'lucide-react';
-import { investigators } from '../data/investigators';
+import { ArrowRight, ArrowUpRight, Award, BookOpen, Globe } from 'lucide-react';
+import { investigators, credLabels } from '../data/investigators';
 
-const cred: Record<string, { label: string; color: string }> = {
-  referente: { label: 'Referente Mundial', color: 'text-cyan-400 border-cyan-400/40' },
-  activo: { label: 'Investigador Activo', color: 'text-green-400 border-green-400/40' },
-  histórico: { label: 'Figura Histórica', color: 'text-amber-400 border-amber-400/40' },
-  controvertido: { label: 'Controvertido', color: 'text-orange-400 border-orange-400/40' },
+const CRED_TONE: Record<string, string> = {
+  referente: 'border-field/25 bg-field/[0.07] text-field',
+  activo: 'border-signal/30 bg-signal-soft text-signal-dark',
+  histórico: 'border-brass/40 bg-brass/10 text-[#745623]',
+  controvertido: 'border-ink/25 bg-paper-deep text-ink-soft',
 };
+
+const pad = (n: number) => String(n + 1).padStart(2, '0');
 
 export default function InvestigatorsPreview() {
   const preview = investigators.slice(0, 3);
   return (
-    <section className="py-12">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex items-end justify-between mb-12">
-          <div>
-            <span className="inline-block px-3 py-1 mb-3 text-[10px] font-bold tracking-[0.2em] uppercase border rounded-full" style={{ color: '#60a5fa', borderColor: '#60a5fa4d', background: '#60a5fa0d' }}>Mentes Detrás del Fenómeno</span>
-            <h2 className="text-2xl md:text-3xl font-display font-bold text-white">Investigadores Destacados</h2>
+    <section className="border-t border-ink/15" aria-labelledby="home-investigators-title">
+      <div className="shell py-16 sm:py-24">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <p className="eyebrow-lg text-ink-soft">
+              <span className="inline-block h-2 w-2 bg-field" aria-hidden="true" />
+              Mentes detrás del fenómeno
+            </p>
+            <h2
+              id="home-investigators-title"
+              className="mt-4 font-display text-[clamp(2.2rem,4vw,3.4rem)] font-normal leading-[1] tracking-[-0.03em] text-ink"
+            >
+              Investigadores destacados
+            </h2>
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-ink-soft">
+              Quiénes documentaron el fenómeno, desde qué lugar lo pensaron y qué obra dejaron.
+            </p>
           </div>
-          <Link to="/investigadores" className="hidden sm:flex items-center gap-1 text-sm font-semibold text-aurora-cyan hover:text-aurora-cyanGlow">Ver todos <ArrowRight className="w-4 h-4" /></Link>
+          <Link to="/investigadores" className="link-arrow hidden text-ink hover:text-signal-dark sm:inline-flex">
+            Ver todos
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {preview.map((inv) => {
-            const c = cred[inv.credibility] || { label: inv.credibility, color: 'text-gray-400 border-gray-400/40' };
+
+        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {preview.map((inv, index) => {
+            const label = credLabels[inv.credibility] || inv.credibility;
+            const initials = inv.name
+              .split(' ')
+              .map((n) => n[0])
+              .join('')
+              .slice(0, 2);
             return (
-              <Link key={inv.id} to={`/investigadores?highlight=${inv.id}`} className="group block bg-aurora-charcoal/60 border border-white/5 rounded-2xl p-6 hover:border-aurora-cyan/30 transition-all">
-                <div className="flex items-start gap-4 mb-4">
-                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-aurora-cyan/20 to-blue-600/20 border border-aurora-cyan/20 flex items-center justify-center">
-                    <span className="text-xl font-display font-bold text-aurora-cyan">{inv.name.split(' ').map(n => n[0]).join('').slice(0, 2)}</span>
-                  </div>
-                  <div>
-                    <h3 className="font-display font-bold text-lg text-white group-hover:text-aurora-cyan">{inv.name}</h3>
-                    <div className="flex items-center gap-2 text-xs text-gray-400"><Globe className="w-3 h-3" />{inv.country}</div>
+              <Link
+                key={inv.id}
+                to={`/investigadores?highlight=${inv.id}`}
+                className="group flex flex-col border border-ink/15 bg-paper-light p-5 transition duration-200 hover:-translate-y-0.5 hover:border-ink/40 motion-reduce:hover:translate-y-0 sm:p-6"
+              >
+                <div className="flex items-center justify-between gap-3 border-b border-ink/10 pb-4">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
+                    Ficha {pad(index)}
+                  </span>
+                  <span className={`tag ${CRED_TONE[inv.credibility] ?? 'border-ink/20 text-ink-soft'}`}>
+                    <Award className="h-3 w-3" aria-hidden="true" />
+                    {label}
+                  </span>
+                </div>
+
+                <div className="mt-5 flex items-start gap-4">
+                  <span
+                    className="flex h-14 w-14 shrink-0 items-center justify-center border border-ink/15 bg-paper-deep font-display text-xl leading-none text-field"
+                    aria-hidden="true"
+                  >
+                    {initials}
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-display text-[1.5rem] leading-[1.06] tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-signal-dark">
+                      {inv.name}
+                    </h3>
+                    <p className="mt-2 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-muted">
+                      <Globe className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      {inv.country}
+                    </p>
                   </div>
                 </div>
-                <p className="text-xs text-aurora-cyan/80 font-semibold uppercase tracking-wider mb-2">{inv.specialty}</p>
-                <p className="text-sm text-gray-300 line-clamp-3 mb-4">{inv.bio}</p>
-                <div className="flex flex-wrap gap-1.5 mb-4">
-                  {inv.works.slice(0, 2).map((w) => <span key={w} className="text-[10px] px-2 py-1 rounded-md bg-white/5 text-gray-400 border border-white/5 flex items-center gap-1"><BookOpen className="w-2.5 h-2.5" />{w.split('(')[0].trim()}</span>)}
+
+                <p className="mt-4 font-mono text-[10px] uppercase leading-relaxed tracking-[0.14em] text-field">
+                  {inv.specialty}
+                </p>
+                <p className="mt-2.5 line-clamp-3 text-[14px] leading-[1.7] text-ink-soft">{inv.bio}</p>
+
+                <div className="mb-5 mt-4 flex flex-wrap gap-1.5">
+                  {inv.works.slice(0, 2).map((w) => (
+                    <span
+                      key={w}
+                      className="inline-flex items-start gap-1.5 border border-ink/10 bg-paper px-2 py-1.5 font-mono text-[9.5px] leading-snug text-ink-soft"
+                    >
+                      <BookOpen className="mt-px h-3 w-3 shrink-0 text-ink-muted" aria-hidden="true" />
+                      {w.split('(')[0].trim()}
+                    </span>
+                  ))}
                 </div>
-                <span className={`text-[10px] font-bold px-2 py-1 rounded border ${c.color}`}><Award className="w-3 h-3 inline mr-1" />{c.label}</span>
+
+                <div className="mt-auto flex items-center justify-between gap-3 border-t border-ink/10 pt-4">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-soft transition-colors group-hover:text-signal-dark">
+                    Abrir ficha
+                  </span>
+                  <ArrowUpRight
+                    className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-signal"
+                    aria-hidden="true"
+                  />
+                </div>
               </Link>
             );
           })}
         </div>
-        <div className="sm:hidden mt-6 text-center">
-          <Link to="/investigadores" className="inline-flex items-center gap-1 text-sm font-semibold text-aurora-cyan">Ver todos <ArrowRight className="w-4 h-4" /></Link>
+
+        <div className="mt-8 sm:hidden">
+          <Link to="/investigadores" className="link-arrow text-ink hover:text-signal-dark">
+            Ver todos
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       </div>
     </section>

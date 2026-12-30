@@ -28,9 +28,14 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 /** Marcador mientras llega el trozo de la página, en el estilo del sitio. */
 function RouteFallback() {
   return (
-    <div className="min-h-screen flex items-center justify-center" role="status" aria-live="polite">
-      <span className="sr-only">Cargando…</span>
-      <span className="w-10 h-10 rounded-full border-2 border-aurora-cyan/25 border-t-aurora-cyan animate-spin" aria-hidden="true" />
+    <div className="flex min-h-[60vh] items-center justify-center" role="status" aria-live="polite">
+      <span className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
+        <span
+          className="h-4 w-4 animate-spin rounded-full border border-ink/20 border-t-signal"
+          aria-hidden="true"
+        />
+        Cargando archivo…
+      </span>
     </div>
   );
 }
