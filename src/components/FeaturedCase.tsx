@@ -108,16 +108,16 @@ export default function FeaturedCase() {
                         </radialGradient>
                       </defs>
                       <circle cx="210" cy="180" r="165" fill="url(#featured-field)" />
-                      <circle cx="210" cy="180" r="128" fill="none" stroke="#FAF8F2" strokeOpacity="0.16" />
-                      <circle cx="210" cy="180" r="90" fill="none" stroke="#FAF8F2" strokeOpacity="0.22" />
-                      <circle cx="210" cy="180" r="52" fill="none" stroke="#FAF8F2" strokeOpacity="0.3" />
-                      <path d="M24 180H396M210 12V348" stroke="#FAF8F2" strokeOpacity="0.14" />
+                      <circle cx="210" cy="180" r="128" fill="none" stroke="#FAFAF8" strokeOpacity="0.16" />
+                      <circle cx="210" cy="180" r="90" fill="none" stroke="#FAFAF8" strokeOpacity="0.22" />
+                      <circle cx="210" cy="180" r="52" fill="none" stroke="#FAFAF8" strokeOpacity="0.3" />
+                      <path d="M24 180H396M210 12V348" stroke="#FAFAF8" strokeOpacity="0.14" />
                       <path d="M210 180L342 98" stroke="#D9482B" strokeOpacity="0.75" />
                       <circle cx="342" cy="98" r="16" fill="none" stroke="#D9482B" strokeOpacity="0.4" />
                       <circle cx="342" cy="98" r="7" fill="none" stroke="#D9482B" strokeOpacity="0.75" />
                       <circle cx="342" cy="98" r="3" fill="#D9482B" />
                       <path d="M342 98V52H382" fill="none" stroke="#D9482B" strokeOpacity="0.55" />
-                      <text x="382" y="45" textAnchor="end" fill="#FAF8F2" fillOpacity="0.65" fontFamily="'IBM Plex Mono', monospace" fontSize="8" letterSpacing="1.2">
+                      <text x="382" y="45" textAnchor="end" fill="#FAFAF8" fillOpacity="0.65" fontFamily="'IBM Plex Mono', monospace" fontSize="8" letterSpacing="1.2">
                         TIC TAC / 2004
                       </text>
                     </svg>

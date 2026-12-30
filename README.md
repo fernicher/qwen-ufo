@@ -13,7 +13,7 @@ La captura de la portada en móvil está en [`docs/preview-mobile.png`](docs/pre
 ## Dirección visual
 
 La interfaz sigue el sistema documentado en [`docs/DESIGN.md`](docs/DESIGN.md):
-papel cálido, tinta, verde profundo y un único acento bermellón. **Newsreader**
+gris claro, tinta, verde profundo y un único acento bermellón. **Newsreader**
 se usa para titulares, **Inter** para texto corrido e **IBM Plex Mono** para
 metadatos. Las fuentes se empaquetan con `@fontsource`, sin depender de Google
 Fonts en tiempo de ejecución.

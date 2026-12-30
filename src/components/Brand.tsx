@@ -5,8 +5,8 @@ interface BrandProps {
 
 /** Marca gráfica: un horizonte y una órbita, sin naves ni alienígenas. */
 export function BrandMark({ tone = 'ink', className = 'h-9 w-9' }: BrandProps) {
-  const background = tone === 'ink' ? '#151815' : '#FAF8F2';
-  const foreground = tone === 'ink' ? '#FAF8F2' : '#151815';
+  const background = tone === 'ink' ? '#151815' : '#FAFAF8';
+  const foreground = tone === 'ink' ? '#FAFAF8' : '#151815';
 
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">

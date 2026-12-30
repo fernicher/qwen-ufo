@@ -2,7 +2,7 @@
 
 Este documento es la referencia para cualquier persona (o agente) que toque la interfaz.
 El objetivo es una publicación de archivo e investigación, no una web de ciencia ficción:
-**papel, tinta, tipografía editorial y datos verificables**. Nada de neón, cristales, glow,
+**gris claro, tinta, tipografía editorial y datos verificables**. Nada de neón, cristales, glow,
 degradados arcoíris, alienígenas ni emojis como iconografía principal.
 
 ## 1. Identidad
@@ -17,10 +17,10 @@ degradados arcoíris, alienígenas ni emojis como iconografía principal.
 
 | Token | Hex | Uso |
 | --- | --- | --- |
-| `paper` | `#F3EFE5` | Fondo principal |
-| `paper-light` | `#FAF8F2` | Superficies, tarjetas, inputs |
-| `paper-deep` | `#E7E0D2` | Bloques alternos, hover, separadores |
-| `paper-dark` | `#D7CFBE` | Líneas/áreas de énfasis |
+| `paper` | `#F1F2F0` | Fondo principal |
+| `paper-light` | `#FAFAF8` | Superficies, tarjetas, inputs |
+| `paper-deep` | `#E4E7E3` | Bloques alternos, hover, separadores |
+| `paper-dark` | `#D2D7D2` | Líneas/áreas de énfasis |
 | `ink` | `#151815` | Texto principal, botones primarios |
 | `ink-soft` | `#3A443D` | Texto secundario |
 | `ink-muted` | `#5B665E` | Metadatos y texto auxiliar |
@@ -34,7 +34,7 @@ degradados arcoíris, alienígenas ni emojis como iconografía principal.
 | `sand` | `#D7C6A8` | Papel secundario sobre oscuro |
 | `brass` | `#C6A15B` | Detalles excepcionales (sellos, evidencia A) |
 
-Regla: 90 % papel + tinta; el acento se usa con intención. El verde profundo reemplaza
+Regla: 90 % gris claro + tinta; el acento se usa con intención. El verde profundo reemplaza
 al negro para las secciones oscuras. No usar morado, cian neón, rosa neón ni amarillo chillón.
 
 Compatibilidad temporal: el alias `aurora.*` se mantiene mapeado a esta paleta para que

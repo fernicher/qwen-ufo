@@ -20,8 +20,8 @@ const require = createRequire(import.meta.url);
 
 const ANCHO = 1200;
 const ALTO = 630;
-const PAPEL = '#F3EFE5';
-const PAPEL_CLARO = '#FAF8F2';
+const PAPEL = '#F1F2F0';
+const PAPEL_CLARO = '#FAFAF8';
 const TINTA = '#151815';
 const TINTA_SUAVE = '#3A443D';
 const TINTA_MUTED = '#68736B';

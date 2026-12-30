@@ -33,7 +33,7 @@ const sceneMeta: Record<HeroScene, { index: string; label: string; caption: stri
   favoritos: { index: '—', label: 'Colección personal', caption: 'Títulos guardados en este navegador' },
 };
 
-const L = '#FAF8F2';
+const L = '#FAFAF8';
 const S = '#D9482B';
 
 function T({ x, y, children, anchor = 'start', opacity = 0.55 }: { x: number; y: number; children: string; anchor?: 'start' | 'middle' | 'end'; opacity?: number }) {

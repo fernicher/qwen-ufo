@@ -37,14 +37,14 @@ function SignalDiagram() {
       </defs>
 
       <circle cx="210" cy="180" r="170" fill="url(#hero-signal-field)" />
-      <path d="M18 180H402M210 10V350" stroke="#FAF8F2" strokeOpacity="0.14" />
-      <path d="M30 180H390M210 22V338" stroke="#FAF8F2" strokeOpacity="0.12" strokeDasharray="1 7" />
+      <path d="M18 180H402M210 10V350" stroke="#FAFAF8" strokeOpacity="0.14" />
+      <path d="M30 180H390M210 22V338" stroke="#FAFAF8" strokeOpacity="0.12" strokeDasharray="1 7" />
 
-      <circle cx="210" cy="180" r="174" fill="none" stroke="#FAF8F2" strokeOpacity="0.14" />
-      <circle cx="210" cy="180" r="132" fill="none" stroke="#FAF8F2" strokeOpacity="0.18" />
-      <circle cx="210" cy="180" r="92" fill="none" stroke="#FAF8F2" strokeOpacity="0.22" />
-      <circle cx="210" cy="180" r="50" fill="none" stroke="#FAF8F2" strokeOpacity="0.3" />
-      <circle cx="210" cy="180" r="22" fill="none" stroke="#FAF8F2" strokeOpacity="0.4" />
+      <circle cx="210" cy="180" r="174" fill="none" stroke="#FAFAF8" strokeOpacity="0.14" />
+      <circle cx="210" cy="180" r="132" fill="none" stroke="#FAFAF8" strokeOpacity="0.18" />
+      <circle cx="210" cy="180" r="92" fill="none" stroke="#FAFAF8" strokeOpacity="0.22" />
+      <circle cx="210" cy="180" r="50" fill="none" stroke="#FAFAF8" strokeOpacity="0.3" />
+      <circle cx="210" cy="180" r="22" fill="none" stroke="#FAFAF8" strokeOpacity="0.4" />
 
       {ticks.map((tick, index) => (
         <line
@@ -53,7 +53,7 @@ function SignalDiagram() {
           y1={tick.y1}
           x2={tick.x2}
           y2={tick.y2}
-          stroke="#FAF8F2"
+          stroke="#FAFAF8"
           strokeOpacity={tick.strong ? 0.35 : 0.16}
         />
       ))}
@@ -63,7 +63,7 @@ function SignalDiagram() {
         <path d="M210 180L380 107" stroke="#D9482B" strokeOpacity="0.7" strokeWidth="1.2" />
       </g>
 
-      <path d="M210 180L309 117" stroke="#FAF8F2" strokeOpacity="0.22" strokeDasharray="2 4" />
+      <path d="M210 180L309 117" stroke="#FAFAF8" strokeOpacity="0.22" strokeDasharray="2 4" />
       <circle cx="309" cy="117" r="14" fill="none" stroke="#D9482B" strokeOpacity="0.35" />
       <circle cx="309" cy="117" r="7" fill="none" stroke="#D9482B" strokeOpacity="0.65" />
       <circle cx="309" cy="117" r="3" fill="#D9482B" />
@@ -72,7 +72,7 @@ function SignalDiagram() {
         x="356"
         y="47"
         textAnchor="end"
-        fill="#FAF8F2"
+        fill="#FAFAF8"
         fillOpacity="0.7"
         fontFamily="'IBM Plex Mono', monospace"
         fontSize="8"
@@ -81,15 +81,15 @@ function SignalDiagram() {
         SEÑAL / 14.11.2004
       </text>
 
-      <circle cx="110" cy="246" r="2.5" fill="#FAF8F2" fillOpacity="0.55" />
-      <circle cx="286" cy="246" r="2" fill="#FAF8F2" fillOpacity="0.35" />
-      <circle cx="146" cy="94" r="2" fill="#FAF8F2" fillOpacity="0.4" />
+      <circle cx="110" cy="246" r="2.5" fill="#FAFAF8" fillOpacity="0.55" />
+      <circle cx="286" cy="246" r="2" fill="#FAFAF8" fillOpacity="0.35" />
+      <circle cx="146" cy="94" r="2" fill="#FAFAF8" fillOpacity="0.4" />
 
-      <text x="20" y="24" fill="#FAF8F2" fillOpacity="0.45" fontFamily="'IBM Plex Mono', monospace" fontSize="8" letterSpacing="1.2">
+      <text x="20" y="24" fill="#FAFAF8" fillOpacity="0.45" fontFamily="'IBM Plex Mono', monospace" fontSize="8" letterSpacing="1.2">
         N
       </text>
-      <path d="M24 32V46M18 39H30" stroke="#FAF8F2" strokeOpacity="0.35" />
-      <text x="400" y="346" textAnchor="end" fill="#FAF8F2" fillOpacity="0.35" fontFamily="'IBM Plex Mono', monospace" fontSize="8" letterSpacing="1.2">
+      <path d="M24 32V46M18 39H30" stroke="#FAFAF8" strokeOpacity="0.35" />
+      <text x="400" y="346" textAnchor="end" fill="#FAFAF8" fillOpacity="0.35" fontFamily="'IBM Plex Mono', monospace" fontSize="8" letterSpacing="1.2">
         ORBITA / 01
       </text>
     </svg>

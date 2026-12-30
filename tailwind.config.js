@@ -11,10 +11,10 @@ export default {
           faint: '#747E76',
         },
         paper: {
-          DEFAULT: '#F3EFE5',
-          light: '#FAF8F2',
-          deep: '#E7E0D2',
-          dark: '#D7CFBE',
+          DEFAULT: '#F1F2F0',
+          light: '#FAFAF8',
+          deep: '#E4E7E3',
+          dark: '#D2D7D2',
         },
         signal: {
           DEFAULT: '#D9482B',
@@ -30,8 +30,8 @@ export default {
         brass: '#C6A15B',
         // Alias de compatibilidad mientras termina la migración del tema anterior.
         aurora: {
-          black: '#F3EFE5',
-          charcoal: '#FAF8F2',
+          black: '#F1F2F0',
+          charcoal: '#FAFAF8',
           deepBlue: '#0A2420',
           cyan: '#12342E',
           cyanGlow: '#1C473F',

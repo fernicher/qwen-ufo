@@ -4,9 +4,9 @@
 
 :root {
   color-scheme: light;
-  --paper: #f3efe5;
-  --paper-light: #faf8f2;
-  --paper-deep: #e7e0d2;
+  --paper: #f1f2f0;
+  --paper-light: #fafaf8;
+  --paper-deep: #e4e7e3;
   --ink: #151815;
   --ink-soft: #3a443d;
   --ink-muted: #5b665e;
@@ -239,7 +239,7 @@ svg {
 
 /* Leaflet: mapas y popups dentro del lenguaje editorial del archivo. */
 .aurora-visitor-map .leaflet-tile-pane {
-  filter: sepia(0.3) saturate(0.72) contrast(0.94) brightness(1.03);
+  filter: grayscale(0.28) saturate(0.62) contrast(0.95) brightness(1.03);
 }
 
 .leaflet-container {
